@@ -1,55 +1,39 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 
-const inputName = readdirSync('/input').find((name) => name.endsWith('.in'));
-if (!inputName) throw new Error('no .in file in /input');
+const entries = readdirSync('/input');
+const name = entries.find((entry) => entry.endsWith('.in')) ?? entries[0];
+const text = readFileSync(`/input/${name}`, 'utf8');
+const lines = text.endsWith('\n') ? text.slice(0, -1).split('\n') : text.split('\n');
 
-const raw = readFileSync('/input/' + inputName, 'utf8');
-const rows = raw.length === 0 ? [] : raw.replace(/\n$/, '').split('\n');
-
-type Token = { numeric: boolean; text: string };
-
-function tokenize(key: string): Token[] {
-  const tokens: Token[] = [];
-  let i = 0;
-  while (i < key.length) {
-    const ch = key[i];
-    if (ch >= '0' && ch <= '9') {
-      let j = i + 1;
-      while (j < key.length && key[j] >= '0' && key[j] <= '9') j++;
-      tokens.push({ numeric: true, text: key.slice(i, j) });
-      i = j;
-    } else {
-      tokens.push({ numeric: false, text: ch });
-      i++;
+function longestPalindromeLength(line: string): number {
+  const n = line.length;
+  if (n === 0) return 0;
+  // Manacher over the transformed string ^#a#b#...#$ so odd and even
+  // palindromes share one radius array. d[i] is the radius around center i
+  // in transformed coordinates, which equals the palindrome length in the
+  // original string.
+  const t = '^#' + line.split('').join('#') + '#$';
+  // Typed array: faster zero-init and cache-friendly for 5,000-char lines.
+  const d = new Int32Array(t.length);
+  let center = 0;
+  let right = 0;
+  let best = 0;
+  for (let i = 1; i < t.length - 1; i++) {
+    const mirror = 2 * center - i;
+    if (i < right) d[i] = Math.min(right - i, d[mirror]);
+    while (t[i + d[i] + 1] === t[i - d[i] - 1]) d[i]++;
+    if (i + d[i] > right) {
+      center = i;
+      right = i + d[i];
+    }
+    if (d[i] > best) {
+      best = d[i];
+      if (best === n) break; // whole line is a palindrome; cannot improve
     }
   }
-  return tokens;
+  return best;
 }
 
-function compareKeys(ta: Token[], tb: Token[]): number {
-  const shared = Math.min(ta.length, tb.length);
-  for (let k = 0; k < shared; k++) {
-    const x = ta[k];
-    const y = tb[k];
-    if (x.numeric && y.numeric) {
-      const nx = x.text.replace(/^0+/, '');
-      const ny = y.text.replace(/^0+/, '');
-      if (nx.length !== ny.length) return nx.length - ny.length;
-      if (nx !== ny) return nx < ny ? -1 : 1;
-    } else if (x.text[0] !== y.text[0]) {
-      return x.text.charCodeAt(0) - y.text.charCodeAt(0);
-    }
-  }
-  return ta.length - tb.length;
-}
-
-const decorated = rows.map((row, index) => ({
-  row,
-  index,
-  tokens: tokenize(row.split('\t')[1] ?? ''),
-}));
-decorated.sort((p, q) => compareKeys(p.tokens, q.tokens) || p.index - q.index);
-
+const answers = lines.map((line) => String(longestPalindromeLength(line)));
 mkdirSync('/output', { recursive: true });
-const outputName = inputName.replace(/\.in$/, '.out');
-writeFileSync('/output/' + outputName, decorated.map((d) => d.row).join('\n') + '\n');
+writeFileSync(`/output/${name.replace(/\.in$/, '.out')}`, answers.join('\n') + '\n');
