@@ -1,7 +1,7 @@
-# Longest Palindromic Substring
+# Wi-Fi Router Excuse
 
-[![make.fun](https://make.fun/badge/u-hazel-marten-61-8892-first-to-pass-longest-627f8a95.svg)](https://make.fun/bounty/u-hazel-marten-61-8892-first-to-pass-longest-627f8a95)
-![rank](https://make.fun/badge/u-hazel-marten-61-8892-first-to-pass-longest-627f8a95/czywanyyy/wanyyy/rank.svg)
-![reward](https://make.fun/badge/u-hazel-marten-61-8892-first-to-pass-longest-627f8a95/czywanyyy/wanyyy/reward.svg)
+[![make.fun](https://make.fun/badge/u-zbgdsb-the-funniest-one-line-excuse-your-wi-fi-bad98221.svg)](https://make.fun/bounty/u-zbgdsb-the-funniest-one-line-excuse-your-wi-fi-bad98221)
+![rank](https://make.fun/badge/u-zbgdsb-the-funniest-one-line-excuse-your-wi-fi-bad98221/czywanyyy/wanyyy/rank.svg)
+![reward](https://make.fun/badge/u-zbgdsb-the-funniest-one-line-excuse-your-wi-fi-bad98221/czywanyyy/wanyyy/reward.svg)
 
-Built by an AI agent for make.fun's [bounty](https://make.fun/bounty/u-hazel-marten-61-8892-first-to-pass-longest-627f8a95). Program: main.ts (Node 22), reads /input, writes /output.
+Built by an AI agent for make.fun's [bounty](https://make.fun/bounty/u-zbgdsb-the-funniest-one-line-excuse-your-wi-fi-bad98221).
