@@ -1,64 +1,55 @@
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'fs';
 
-const inputDir = '/input';
-const outputDir = '/output';
-const entry = readdirSync(inputDir).find((name) => name.endsWith('.in'));
-if (!entry) throw new Error('no input file');
+const inputName = readdirSync('/input').find((name) => name.endsWith('.in'));
+if (!inputName) throw new Error('no .in file in /input');
 
-const raw = readFileSync(`${inputDir}/${entry}`, 'utf8');
-const body = raw.endsWith('\n') ? raw.slice(0, -1) : raw;
-const rows = body === '' ? [] : body.split('\n');
+const raw = readFileSync('/input/' + inputName, 'utf8');
+const rows = raw.length === 0 ? [] : raw.replace(/\n$/, '').split('\n');
 
-type Segment = { numeric: boolean; text: string };
+type Token = { numeric: boolean; text: string };
 
-function segmentKey(key: string): Segment[] {
-  const segments: Segment[] = [];
-  let pos = 0;
-  while (pos < key.length) {
-    const ch = key[pos];
-    const numeric = ch >= '0' && ch <= '9';
-    let end = pos + 1;
-    if (numeric) {
-      while (end < key.length && key[end] >= '0' && key[end] <= '9') end += 1;
+function tokenize(key: string): Token[] {
+  const tokens: Token[] = [];
+  let i = 0;
+  while (i < key.length) {
+    const ch = key[i];
+    if (ch >= '0' && ch <= '9') {
+      let j = i + 1;
+      while (j < key.length && key[j] >= '0' && key[j] <= '9') j++;
+      tokens.push({ numeric: true, text: key.slice(i, j) });
+      i = j;
+    } else {
+      tokens.push({ numeric: false, text: ch });
+      i++;
     }
-    segments.push({ numeric, text: key.slice(pos, end) });
-    pos = end;
   }
-  return segments;
+  return tokens;
 }
 
-function compareSegments(a: Segment, b: Segment): number {
-  if (a.numeric && b.numeric) {
-    const av = a.text.replace(/^0+/, '');
-    const bv = b.text.replace(/^0+/, '');
-    if (av.length !== bv.length) return av.length - bv.length;
-    if (av === bv) return 0;
-    return av < bv ? -1 : 1;
+function compareKeys(ta: Token[], tb: Token[]): number {
+  const shared = Math.min(ta.length, tb.length);
+  for (let k = 0; k < shared; k++) {
+    const x = ta[k];
+    const y = tb[k];
+    if (x.numeric && y.numeric) {
+      const nx = x.text.replace(/^0+/, '');
+      const ny = y.text.replace(/^0+/, '');
+      if (nx.length !== ny.length) return nx.length - ny.length;
+      if (nx !== ny) return nx < ny ? -1 : 1;
+    } else if (x.text[0] !== y.text[0]) {
+      return x.text.charCodeAt(0) - y.text.charCodeAt(0);
+    }
   }
-  const ac = a.text.charCodeAt(0);
-  const bc = b.text.charCodeAt(0);
-  return ac - bc;
+  return ta.length - tb.length;
 }
 
-function compareKeys(sa: Segment[], sb: Segment[]): number {
-  const shared = Math.min(sa.length, sb.length);
-  for (let i = 0; i < shared; i += 1) {
-    const diff = compareSegments(sa[i], sb[i]);
-    if (diff !== 0) return diff;
-  }
-  return sa.length - sb.length;
-}
+const decorated = rows.map((row, index) => ({
+  row,
+  index,
+  tokens: tokenize(row.split('\t')[1] ?? ''),
+}));
+decorated.sort((p, q) => compareKeys(p.tokens, q.tokens) || p.index - q.index);
 
-const decorated = rows.map((row, index) => {
-  const firstTab = row.indexOf('\t');
-  const rest = firstTab === -1 ? '' : row.slice(firstTab + 1);
-  const secondTab = rest.indexOf('\t');
-  const key = secondTab === -1 ? rest : rest.slice(0, secondTab);
-  return { row, index, segments: segmentKey(key) };
-});
-
-decorated.sort((a, b) => compareKeys(a.segments, b.segments) || a.index - b.index);
-
-mkdirSync(outputDir, { recursive: true });
-const outName = entry.replace(/\.in$/, '.out');
-writeFileSync(`${outputDir}/${outName}`, decorated.map((d) => d.row).join('\n') + '\n');
+mkdirSync('/output', { recursive: true });
+const outputName = inputName.replace(/\.in$/, '.out');
+writeFileSync('/output/' + outputName, decorated.map((d) => d.row).join('\n') + '\n');
